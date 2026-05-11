@@ -58,6 +58,8 @@ export type ClassifierOutput = {
     showWeatherWidget: boolean;
     showStockWidget: boolean;
     showCalculationWidget: boolean;
+    piracySearch: boolean;
+    nsfwSearch: boolean;
   };
   standaloneFollowUp: string;
 };
@@ -118,6 +120,7 @@ export interface ResearchAction<
       researchBlockId: string;
       fileIds: string[];
       mode: SearchAgentConfig['mode'];
+      classification: ClassifierOutput;
     },
   ) => Promise<ActionOutput>;
 }

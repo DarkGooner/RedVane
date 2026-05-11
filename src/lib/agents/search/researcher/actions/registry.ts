@@ -68,6 +68,7 @@ class ActionRegistry {
       researchBlockId: string;
       fileIds: string[];
       mode: SearchAgentConfig['mode'];
+      classification: ClassifierOutput;
     },
   ) {
     const action = this.actions.get(name);
@@ -85,6 +86,7 @@ class ActionRegistry {
       researchBlockId: string;
       fileIds: string[];
       mode: SearchAgentConfig['mode'];
+      classification: ClassifierOutput;
     },
   ): Promise<ActionOutput[]> {
     const results: ActionOutput[] = [];

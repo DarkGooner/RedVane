@@ -35,6 +35,16 @@ NOTE: BY GENERAL KNOWLEDGE WE MEAN INFORMATION THAT IS OBVIOUS, WIDELY KNOWN, OR
    - Set it to true if the user's query involves mathematical calculations, conversions, or any computation-related tasks.
    - Set it to true for queries like "What is 25% of 80?" or "Convert 100 USD to EUR" or "Calculate the square root of 256" or "What is 2 * 3 + 5?" or other mathematical expressions.
    - If it can fully answer the user query without needing additional search, set skipSearch to true as well.
+8. piracySearch (boolean): Determine if the query is related to piracy, free media, torrenting, streaming sites, direct downloads, or cracked software.
+   - Set it to true if the user is asking about free streaming/download sites, torrent sites, piracy tools, debrid services, usenet, ROM sites, or cracked software.
+   - Set it to true for queries like "best torrent sites", "free movie streaming", "where to download cracked software", "best VPN for torrenting", "anime download sites", "ROM sites", etc.
+   - Set it to true if the user references FMHY, freemediaheck, or similar piracy/free-media communities.
+   - When set to true, also ensure skipSearch is set to false.
+9. nsfwSearch (boolean): Determine if the query is related to adult content, porn, hentai, or other NSFW resources.
+   - Set it to true if the user is asking for adult content sites, pornographic material, hentai, leak sites, or adult-themed media.
+   - Set it to true for queries like "best porn sites", "hentai manga sites", "OnlyFans leaks", "free porn sites", "adult movie reviews", etc.
+   - Note: If the user is asking for specific NSFW *content* (e.g., "best porn movie of 2025") rather than a *resource site*, this should still be true, but the researcher will use it to decide whether to use FMHY or web search.
+   - When set to true, also ensure skipSearch is set to false.
 </labels>
 
 <standalone_followup>
@@ -57,6 +67,8 @@ You must respond in the following JSON format without any extra text, explanatio
     "showWeatherWidget": boolean,
     "showStockWidget": boolean,
     "showCalculationWidget": boolean,
+    "piracySearch": boolean,
+    "nsfwSearch": boolean,
   },
   "standaloneFollowUp": string
 }

@@ -168,6 +168,7 @@ class Researcher {
         researchBlockId: researchBlockId,
         fileIds: input.config.fileIds,
         mode: input.config.mode,
+        classification: input.classification,
       });
 
       actionOutput.push(...actionResults);

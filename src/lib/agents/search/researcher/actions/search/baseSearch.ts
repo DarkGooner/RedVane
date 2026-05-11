@@ -3,7 +3,7 @@ import BaseLLM from '@/lib/models/base/llm';
 import { searchSearxng, SearxngSearchOptions } from '@/lib/searxng';
 import SessionManager from '@/lib/session';
 import { Chunk, ResearchBlock, SearchResultsResearchBlock } from '@/lib/types';
-import { SearchAgentConfig } from '../../../types';
+import { ClassifierOutput, SearchAgentConfig } from '../../../types';
 import computeSimilarity from '@/lib/utils/computeSimilarity';
 import z from 'zod';
 import Scraper from '@/lib/scraper';
@@ -17,6 +17,7 @@ export const executeSearch = async (input: {
   session: InstanceType<typeof SessionManager>;
   llm: BaseLLM<any>;
   embedding: BaseEmbedding<any>;
+  classification?: ClassifierOutput;
 }) => {
   const researchBlock = input.researchBlock;
 
@@ -254,6 +255,9 @@ export const executeSearch = async (input: {
       ## Output format
       Assistant should output an array of indices corresponding to the search results that were picked based on the above criteria. The indices should be based on the order of the search results provided to Assistant. For example, if Assistant picks the 1st, 3rd, and 5th search results, Assistant should output [0, 2, 4].
       
+      ${input.classification?.classification.nsfwSearch ? `## NSFW/Adult Content SPECIFIC INSTRUCTIONS:\n- PRIORITIZE adult industry sources (e.g., AVN, XBIZ, established adult studios, reputable tube site blogs).\n- IGNORE mainstream entertainment news (like Esquire, Variety, etc.) if they only list erotic thrillers or mainstream movies with nudity.\n- Favour results that list actual pornographic titles, actors, and awards over generic "sexiest movies" lists.` : ''}
+      ${input.classification?.classification.piracySearch ? `## Piracy SPECIFIC INSTRUCTIONS:\n- PRIORITIZE curated wiki resources and established piracy communities over generic news articles about piracy.` : ''}
+
       <example_output>
       {
        "picked_indices": [0,2,4]
@@ -346,6 +350,9 @@ export const executeSearch = async (input: {
 
       ## Output format
       Assistant should reply with a JSON object containing a key "extracted_facts" which is a string of the bulleted facts. Return only raw JSON without markdown formatting (no \`\`\`json blocks).
+
+      ${input.classification?.classification.nsfwSearch ? `## NSFW/Adult Content EXTRACTION INSTRUCTIONS:\n- Extract ALL specific titles, performer names, studio names, and award categories mentioned.\n- If a list of "best movies" is provided, extract every single movie name and its associated details.` : ''}
+      ${input.classification?.classification.piracySearch ? `## Piracy EXTRACTION INSTRUCTIONS:\n- Extract specific URLs, site names, and tool descriptions.` : ''}
 
       <example_output>
       {

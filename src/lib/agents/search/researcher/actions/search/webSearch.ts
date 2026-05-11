@@ -102,6 +102,7 @@ const webSearchAction: ResearchAction<typeof actionSchema> = {
       queries: input.queries,
       researchBlock: researchBlock,
       session: additionalConfig.session,
+      classification: additionalConfig.classification,
     });
 
     return {

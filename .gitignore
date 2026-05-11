@@ -33,6 +33,8 @@ logs/
 # Miscellaneous
 .DS_Store
 Thumbs.db
+crawl4ai/.venv/
+crawl4ai/__pycache__
 
 # Db
 db.sqlite

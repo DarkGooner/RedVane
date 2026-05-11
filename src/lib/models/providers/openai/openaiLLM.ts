@@ -27,6 +27,13 @@ type OpenAIConfig = {
   options?: GenerateOptions;
 };
 
+// Helper to extract content from a message, falling back to reasoning_content
+// for reasoning models (Qwen3, DeepSeek-R1, etc.) that put JSON in the
+// reasoning block instead of the standard content field.
+function extractContent(message: any): string {
+  return message?.content || message?.reasoning_content || '';
+}
+
 class OpenAILLM extends BaseLLM<OpenAIConfig> {
   openAIClient: OpenAI;
 
@@ -102,7 +109,8 @@ class OpenAILLM extends BaseLLM<OpenAIConfig> {
 
     if (response.choices && response.choices.length > 0) {
       return {
-        content: response.choices[0].message.content!,
+        // Fallback to reasoning_content for reasoning models
+        content: extractContent(response.choices[0].message),
         toolCalls:
           response.choices[0].message.tool_calls
             ?.map((tc) => {
@@ -163,9 +171,15 @@ class OpenAILLM extends BaseLLM<OpenAIConfig> {
 
     for await (const chunk of stream) {
       if (chunk.choices && chunk.choices.length > 0) {
-        const toolCalls = chunk.choices[0].delta.tool_calls;
+        const delta = chunk.choices[0].delta;
+        const toolCalls = delta.tool_calls;
+
         yield {
-          contentChunk: chunk.choices[0].delta.content || '',
+          // Fallback to reasoning_content for reasoning models
+          contentChunk:
+            delta.content ||
+            (delta as any).reasoning_content ||
+            '',
           toolCallChunk:
             toolCalls?.map((tc) => {
               if (!recievedToolCalls[tc.index]) {
@@ -214,9 +228,17 @@ class OpenAILLM extends BaseLLM<OpenAIConfig> {
 
     if (response.choices && response.choices.length > 0) {
       try {
+        // Fallback to reasoning_content for reasoning models (Qwen3, DeepSeek-R1, etc.)
+        // that emit JSON inside the reasoning block instead of content
+        const rawContent = extractContent(response.choices[0].message);
+
+        if (!rawContent) {
+          throw new Error('Empty response content from model');
+        }
+
         return input.schema.parse(
           JSON.parse(
-            repairJson(response.choices[0].message.content!, {
+            repairJson(rawContent, {
               extractJson: true,
             }) as string,
           ),

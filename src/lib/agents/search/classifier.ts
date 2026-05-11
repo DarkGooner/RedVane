@@ -26,6 +26,12 @@ const schema = z.object({
     showCalculationWidget: z
       .boolean()
       .describe('Indicates whether to show the calculation widget.'),
+    piracySearch: z
+      .boolean()
+      .describe('Indicates whether to perform a piracy/free-media search using FMHY wiki.'),
+    nsfwSearch: z
+      .boolean()
+      .describe('Indicates whether the query is about NSFW/adult content.'),
   }),
   standaloneFollowUp: z
     .string()
